@@ -1,3 +1,29 @@
+VERSIÓN 5.4 — COPIAR EXAMEN
+
+Si ya instaló V5.3, no ejecute SQL adicional. Sustituya index.html y script.js en GitHub Pages y recargue con Ctrl+F5.
+En Crear o editar examen, seleccione un examen existente y pulse Copiar examen. Confirme que desea reemplazar el borrador del editor. Revise el título (se agrega (copia)), grupo, oportunidad y horario (por defecto, ahora hasta mañana). Pulse Guardar examen para generar un nuevo identificador. Se copian preguntas, claves, puntuaciones, configuración de archivos, imágenes por URL, encabezado y duración. No se copian autorizaciones, intentos, respuestas, notas, evidencias ni incidentes. Puede copiar un examen ya aplicado. Se utiliza la validación existente de preguntas duplicadas. Si es Microsoft Forms, el enlace sigue siendo el mismo: cree un formulario independiente en Microsoft Forms y cambie el enlace si necesita separar respuestas externas.
+Prueba recomendada: copie un examen con entregas, cambie grupo, guarde y verifique que el original conserva sus resultados y la copia no tiene alumnos autorizados.
+
+FIME | Evaluación Híbrida V5.3
+ACTUALIZACIÓN DESDE V5.2
+1. Respalde su base de datos y evidencias antes de actualizar.
+2. Ejecute supabase_actualizar_v5_3.sql en SQL Editor de su proyecto, como postgres.
+3. Suba index.html, script.js, style.css y logo-fime.png a GitHub Pages y recargue con Ctrl+F5.
+Si viene de V5/V5.1, ejecute antes supabase_actualizar_v5_2.sql. Si viene de V4 o anterior con el esquema original, ejecute primero supabase_hibrida_v5_2_completo.sql.
+
+VISTA PREVIA
+En Crear o editar examen: Ver como alumno (guardado) usa el examen seleccionado; Ver como alumno (borrador) usa el editor actual. En Supervisión: Ver como alumno usa el examen seleccionado. Las preguntas nativas comparten el renderizador del alumno: encabezado, controles, puntos, imágenes y KaTeX. No crean intentos ni escriben respuestas, archivos o incidentes; la entrega es simulada y no hay temporizador real. Si hay aleatorización, se muestra una muestra del orden posible. La vista de Forms carga el formulario real: no envíe respuestas de prueba, ya que Forms puede registrarlas.
+
+BORRAR ENTREGA
+En Supervisión y resultados, elija un examen nativo, identifique al alumno entregado y pulse Borrar entrega. Confirme y escriba BORRAR. Se eliminan de forma irreversible el intento, respuestas, puntuaciones, retroalimentación y registros de evidencias. La aplicación intenta borrar los objetos físicos por la API Storage; si falla, el botón Limpiar evidencias eliminadas permite reintentar (también permite limpiar objetos huérfanos de intentos borrados). Los incidentes se preservan en hy_reset_audit y aparecen en el historial junto con la fecha y el usuario docente responsable de la eliminación (teacher_id en la tabla de auditoría). No elimina usuarios, autorizaciones ni preguntas. El alumno puede iniciar un nuevo intento si el horario sigue abierto, con nuevo ID y nuevo plazo limitado por el cierre original. No permite borrar intentos activos ni exámenes de Forms; las respuestas de estos se gestionan en Microsoft Forms. Los exámenes con intentos históricos siguen protegidos frente a cambios. Si una carga estaba en tránsito, vuelva a ejecutar la limpieza después. La eliminación no borra respaldos o archivos previamente descargados.
+
+PRUEBAS V5.3
+- Compare vista previa guardada y borrador con alumno de prueba; verifique controles, ecuaciones y encabezado. Asegúrese de que la vista previa no cree intentos ni archivos.
+- Con dos alumnos, entregue respuestas y evidencias; borre solo una entrega, verifique que la otra siga intacta, que el historial anterior se conserve y que el alumno pueda volver a iniciar en horario. Verifique ausencia de archivos pendientes. Pruebe rechazo para un alumno que llame a la función de borrado y un docente no propietario.
+- Pruebe cierre de horario: borrar una entrega no amplía el plazo. Pruebe la actualización de la pantalla del alumno si estaba abierta la entrega antigua.
+- Se verificó sintaxis JavaScript y referencias HTML de esta versión; SQL y navegador no se ejecutaron contra un proyecto real.
+
+--- DOCUMENTACIÓN DE V5.2 Y ANTERIORES (histórica) ---
 FIME | Evaluación Híbrida V5.2
 ACTUALIZACIÓN DESDE V5 O V5.1
 1. Respalde la base de datos. En SQL Editor ejecute solamente supabase_actualizar_v5_2.sql.
@@ -57,3 +83,6 @@ PRUEBAS ADICIONALES ANTES DE USAR
 3. Bloquee mientras se intenta subir: no debe registrarse una evidencia posterior al bloqueo; una carga ya en tránsito puede dejar objeto huérfano. Pruebe desbloqueo y entrega.
 4. Revise/califique y descargue ZIP. Pruebe edición antes de iniciar y rechazo después de iniciar. Pruebe banco, Excel, LaTeX y móvil.
 5. Compruebe que la migración V5 no altera usuarios ni intentos V4. SQL no ejecutado en servidor real; pruebas estáticas locales solamente.
+
+V5.5 — Banco y planes 401/440
+Actualice index.html, script.js y style.css. No requiere SQL nuevo si ya usa V5.4: el plan se guarda en header.plan (JSON existente). El banco se carga al iniciar sesión como profesor; verde significa incorporada al examen abierto, gris disponible. Al quitar o cambiar una pregunta se actualiza el estado. El botón Insertar se deshabilita si ya está incluida. La selección del plan filtra sugerencias de materias y academias; al elegir una materia reconocida asigna su academia automáticamente. Los campos admiten captura manual para excepciones. Los exámenes históricos sin plan conservan sus datos y aparecen sin plan hasta que se seleccione uno. Verifique los nombres del catálogo contra la documentación institucional. Pruebe con una copia de examen antes de aplicar cambios.
