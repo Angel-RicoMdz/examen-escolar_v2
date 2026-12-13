@@ -1,9 +1,31 @@
+FIME | Evaluación Híbrida V5.2
+ACTUALIZACIÓN DESDE V5 O V5.1
+1. Respalde la base de datos. En SQL Editor ejecute solamente supabase_actualizar_v5_2.sql.
+2. Suba index.html, script.js, style.css y logo-fime.png a la misma carpeta de GitHub Pages.
+3. Recargue sin caché (Ctrl+F5). No elimine cuentas, tablas ni exámenes.
+Si viene de V4 o anterior (con las tablas originales de perfiles y estados ya creadas), utilice supabase_hibrida_v5_2_completo.sql en lugar del archivo de actualización.
+
+NOVEDADES
+- Los botones muestran presión visual, estado de procesamiento y foco. Se bloquean clics simultáneos mientras se ejecuta el mismo botón asíncrono.
+- El total se actualiza al agregar/quitar preguntas o editar sus puntos; se muestra en vista previa y examen nativo. El total de Forms es manual, no se consulta Microsoft.
+- Se identifica un duplicado por el mismo enunciado (ignorando espacios repetidos) y la misma URL de imagen, independientemente de la clave, opciones o puntuación. Se conservan mayúsculas/minúsculas por las expresiones matemáticas. No se insertan duplicados desde el banco/importador y no se permite guardar exámenes nuevos/editados con duplicados. SQL aplica la validación. Duplicados históricos del banco se ocultan sin borrar filas; al borrar uno puede reaparecer otro histórico. Los exámenes anteriores no se alteran automáticamente. Si necesita variantes del mismo enunciado, distíngalas explícitamente en el texto.
+- Encabezado institucional editable por examen: semestre, academia, tipo, revisión, vigencia, código, logo opcional. Materia, grupo y título provienen del examen. En un examen nuevo, si existe una configuración guardada de la misma materia, se reutilizan sus datos institucionales al cambiar la materia. Verifique academia y datos vigentes. Los valores iniciales de revisión/fecha/código/semestre se tomaron de la captura facilitada, no de una validación institucional. El escudo incluido es un recorte de esa captura; puede reemplazar logo-fime.png con un archivo oficial de mejor resolución.
+- El encabezado es del portal, no modifica el documento de Microsoft Forms. Se mantiene el renderizado KaTeX en enunciados y opciones de respuesta.
+
+PRUEBAS ANTES DE USAR
+A. Crear un examen nativo con preguntas de 10 y 20 puntos; comprobar total 30. Cambiar puntos y quitar/agregar preguntas.
+B. Guardar una pregunta dos veces en el banco, insertar dos veces e importar una duplicada. Debe conservarse una sola. Intentar guardar dos enunciados idénticos con la misma imagen: debe rechazarse.
+C. Guardar un examen con academia/semestre/tipo distintos, volver a cargarlo para editar y verificar que se conservan. Abrir con alumno de prueba y revisar encabezado, opciones LaTeX, archivos y bloqueo.
+D. Verificar en celular, incluido desplazamiento de matrices largas.
+No se ha ejecutado la migración en su proyecto remoto.
+
+--- MANUAL GENERAL DE LA V5 (funciones conservadas) ---
 FIME | PLATAFORMA DE EVALUACIÓN HÍBRIDA V5
 Dr. Mario Angel Rico-Mendez
 
 INSTALACIÓN (no instalar nada en equipos de alumnos)
 1. Respalde su proyecto Supabase y repositorio. Este SQL requiere las tablas profiles y exam_status del SQL original. No borra cuentas, ni historial V2/V3. No hace falta ejecutar otra vez la migración anterior.
-2. En Supabase > SQL Editor, ejecute supabase_hibrida_v5.sql completo. Revise que su cuenta tenga role='teacher': SELECT email, role FROM public.profiles;
+2. En Supabase > SQL Editor, ejecute supabase_hibrida_v5_2_completo.sql completo. Revise que su cuenta tenga role='teacher': SELECT email, role FROM public.profiles;
 3. En Authentication > Users cree o invite a los alumnos que aún no tienen cuenta; desactive registro público en configuración Auth. Use correos verificados, contraseñas individuales. No exponga claves secret/service_role. La clave publicable ya está configurada en script.js.
 4. Suba index.html, script.js y style.css al mismo directorio de GitHub Pages (HTTPS). No suba el SQL si no lo desea. Recargue con Ctrl+F5. Se necesitan conexiones a Supabase y CDN de JS.
 5. Inicie sesión como profesor y cree un examen. Ajuste fecha de apertura/cierre en hora local; servidor guarda UTC y limita duración por alumno. Nativo: agregue preguntas y claves; Forms: pegue enlace de respuesta (no edición), idealmente público para incrustar.
