@@ -1,3 +1,9 @@
+V5.6 — Imágenes locales y separación visual de preguntas
+Actualizar index.html, script.js y style.css. No ejecutar SQL adicional si ya tiene V5.5.
+En cada pregunta, seleccione PNG/JPG/WebP desde su dispositivo. La imagen se reduce a un máximo inicial de 1600 px y aproximadamente 360 KB, y se guarda en el campo image_url como data URI al guardar el examen o banco. No requiere URL externa ni bucket nuevo. Se conservan enlaces HTTPS. Evite imágenes muy pequeñas de texto y revise la vista previa; la reducción puede afectar detalles. Muchas imágenes aumentan el tamaño de la base de datos y el tráfico. El archivo original no se conserva.
+Pruebe crear una pregunta con imagen local, guardar, recargar, copiar el examen y abrir vista previa y cuenta de alumno. No se ha probado contra Supabase remoto.
+El nuevo diseño verde distingue preguntas tanto en la vista previa como en el examen nativo. Microsoft Forms conserva su propio diseño.
+
 VERSIÓN 5.4 — COPIAR EXAMEN
 
 Si ya instaló V5.3, no ejecute SQL adicional. Sustituya index.html y script.js en GitHub Pages y recargue con Ctrl+F5.
