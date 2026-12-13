@@ -1,3 +1,12 @@
+V5.7 — Banco por unidad de aprendizaje
+1. Respalde la base de datos. Si tiene V5.6, ejecute únicamente supabase_actualizar_v5_7.sql. Para una instalación nueva, ejecute primero el SQL completo V5.2 y después las migraciones V5.3 y V5.7.
+2. La migración asigna Arquitectura de robots a todos los registros del banco que no tengan materia (incluidos los de otros profesores, si existen). No altera preguntas de exámenes ni elimina registros. Si hay otros profesores con bancos de otras materias, revise antes de ejecutar.
+3. Sustituya index.html, script.js y style.css en GitHub Pages; recargue con Ctrl+F5. Conserve logo-fime.png.
+4. Seleccione plan y unidad de aprendizaje en el editor. Solo aparecen preguntas de esa materia. Las preguntas incorporadas siguen en verde. Guardar en banco usa la materia actual. Las materias homónimas de planes 401 y 440 comparten banco, sin distinción de mayúsculas y acentos. Los laboratorios son materias independientes. Se permite la misma pregunta en bancos de materias distintas, pero no duplicarla dentro del mismo banco.
+5. Pruebe: Arquitectura de robots muestra las preguntas anteriores; cambie a Sensores y actuadores (si no hay preguntas nuevas debe estar vacío); guarde una pregunta, vuelva a Arquitectura y confirme que no aparece allí. Copie un examen y compruebe el color de preguntas incorporadas.
+6. La antigua función de guardado del banco queda deshabilitada para evitar registros sin materia. Actualice todos los navegadores. No se ejecutó SQL remoto.
+
+
 V5.6 — Imágenes locales y separación visual de preguntas
 Actualizar index.html, script.js y style.css. No ejecutar SQL adicional si ya tiene V5.5.
 En cada pregunta, seleccione PNG/JPG/WebP desde su dispositivo. La imagen se reduce a un máximo inicial de 1600 px y aproximadamente 360 KB, y se guarda en el campo image_url como data URI al guardar el examen o banco. No requiere URL externa ni bucket nuevo. Se conservan enlaces HTTPS. Evite imágenes muy pequeñas de texto y revise la vista previa; la reducción puede afectar detalles. Muchas imágenes aumentan el tamaño de la base de datos y el tráfico. El archivo original no se conserva.
