@@ -1,0 +1,14 @@
+{
+  "name": "examen-escolar-v2",
+  "compatibility_date": "2026-12-08",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./"
+  },
+  "routes": [
+    {
+      "pattern": "examenes.marioangelrico.com",
+      "custom_domain": true
+    }
+  ]
+}
