@@ -228,7 +228,15 @@ async function ensureExam62(x){
    if(verified.length){const sel=field(body,'App vinculada','select');for(const f of verified){const o=el('option',f.friendly_name||('Autenticador · '+String(f.id).slice(0,8)));o.value=f.id;sel.append(o)}factorId=()=>sel.value;body.append(el('p','Introduce el código vigente de tu app. Si no reconoces un autenticador, cancela y consulta al profesor.'));}
    else{body.append(el('p','Vincula tu app escaneando el QR o copiando la clave de configuración. Si estás en el mismo celular, utiliza la clave manual. No compartas el QR ni la clave.'));for(const f of (data.all||[]).filter(f=>f.factor_type==='totp'&&f.status!=='verified')){const {error:ue}=await db.auth.mfa.unenroll({factorId:f.id});if(ue)throw ue;}
     const {data:en,error:ee}=await db.auth.mfa.enroll({factorType:'totp',friendlyName:'FIME '+new Date().toISOString().slice(0,10)});if(ee)throw ee;if(!alive())return;
-    const im=el('img');im.alt='Código QR para vincular el autenticador';im.className='totpQR62';const qr=String(en.totp?.qr_code||'');if(/^data:image\/(?:svg\+xml|png);(?:utf8,|base64,|charset=utf-8,)/i.test(qr))im.src=qr;else if(qr.startsWith('data:image/svg+xml,'))im.src=qr;else if(qr.trim().startsWith('<svg'))im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(qr);if(im.getAttribute('src'))body.append(im);
+    const im=el('img');im.alt='Código QR para vincular el autenticador';im.className='totpQR62';
+    const qr=String(en.totp?.qr_code||'').trim();
+    const svgPrefix=/^data:image\/svg\+xml(?:;(?:utf-?8|charset=utf-8))?,/i;
+    if(svgPrefix.test(qr)||qr.startsWith('<svg')){
+      let svg=qr.replace(svgPrefix,'');if(/^%3C/i.test(svg)){try{svg=decodeURIComponent(svg)}catch{svg=''}}
+      if(svg.trim().startsWith('<svg'))im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    }else if(/^data:image\/(?:svg\+xml|png);base64,[A-Za-z0-9+/=\s]+$/i.test(qr))im.src=qr;
+    const qrFallback=()=>{im.remove();if(alive())message.textContent='No se pudo mostrar el QR. Utiliza la clave manual de configuración.';};
+    if(im.getAttribute('src')){im.onerror=qrFallback;body.append(im);}else qrFallback();
     const secret=field(body,'Clave de configuración manual (secreta)','input',en.totp.secret);secret.readOnly=true;factorId=()=>en.id;
    }
    const inp=field(body,'Código actual de tu app','input');inp.inputMode='numeric';inp.autocomplete='one-time-code';inp.maxLength=6;
