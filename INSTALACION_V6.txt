@@ -1,0 +1,29 @@
+FIME | EVALUACIÓN HÍBRIDA V6.0
+Actualización desde V5.9
+=============================
+1. Realice un respaldo de Supabase y del repositorio web. No actualice durante un examen activo.
+2. Supabase > SQL Editor > New query: ejecute completo supabase_actualizar_v6.sql. Está diseñado para ejecutarse después de las migraciones de V5.2, V5.3 y V5.7. Conserva los registros existentes; agrega question_points en hy_attempts y sustituye funciones. No ejecute el SQL base sobre una instalación V5.9.
+3. Si parte de una instalación nueva, aplique en orden supabase_hibrida_v5_2_completo.sql, supabase_actualizar_v5_3.sql, supabase_actualizar_v5_7.sql, y supabase_actualizar_v6.sql. Consulte el manual LEEME.txt (histórico) para configurar las cuentas y Storage. 
+4. Publique index.html, script.js, style.css y logo-fime.png en GitHub Pages. Ctrl+F5. Los archivos SQL no se publican en el sitio.
+
+BANCO
+Seleccione la materia, y clasifique cada pregunta con su selector. Las antiguas no tienen nivel hasta clasificarlas. Puede filtrar y buscar, marcar las filas visibles y aplicar un nivel en grupo. El botón Guardar en banco conserva la dificultad de una pregunta nueva. Si ya existe, cambie el nivel directamente en el banco. El campo difficulty de Excel acepta easy/medium/hard o fácil/media/difícil; vacío = sin clasificar. No se borran preguntas antiguas.
+
+GENERACIÓN
+Manual: agregue las preguntas individualmente. Automática común: selecciona al azar una combinación única para todos al pulsar Generar. Individual: incorpora al borrador las preguntas elegibles del banco y Supabase selecciona las cuotas al iniciar cada intento. Ejemplo: 3 fáciles, 6 medias, 3 difíciles. El conjunto del examen queda congelado al guardar; cambios posteriores en el banco no lo alteran. Las preguntas pueden coincidir parcialmente entre alumnos. No se repiten dentro de un intento. No se usan preguntas sin clasificar en generación automática. Si falta una cuota, se informa antes de reemplazar el borrador.
+Puntos: por dificultad (4/8/12 por defecto, total 96 para el ejemplo) u originales. En modo individual, si se conservan los originales, deben ser iguales entre las preguntas elegibles de cada nivel. La casilla Ajustar proporcionalmente a 100 aplica una distribución proporcional en el servidor con seis decimales y suma exacta 100, persistida por intento. Puede haber diferencias de una millonésima de punto por redondeo. La vista previa individual representa una muestra, no un intento real. Revise y guarde el examen antes de asignar alumnos.
+
+SUPERVISIÓN
+La marca de agua es opcional por examen y está desactivada inicialmente. Incluye nombre (o correo si falta nombre), matrícula si está registrada, grupo, inicio e ID del intento. Funciona con los exámenes nativos manuales y automáticos y sobre la página de Forms incrustados. No se puede extender a ventanas independientes de Microsoft Forms.
+La advertencia cubre el examen hasta que el alumno la reconozca. El contador incluye eventos registrados e indica los pendientes de sincronizar durante el intento; la lista de exámenes muestra el total almacenado. Más de cinco incidentes: posible invalidación, no bloqueo automático. El profesor dispone de filtro y alertas en el panel de supervisión; active el sonido si lo desea. Los incidentes no son prueba concluyente de copia. Los eventos que ocurren sin conexión pueden no llegar al servidor antes de terminar el intento.
+No es posible garantizar que se impidan capturas de pantalla, grabaciones, fotografías o el uso de otro dispositivo desde una web. Se restringe la impresión ordinaria del portal del alumno, no la del profesor. No se supervisa contenido de otras aplicaciones. No se exige instalar software.
+
+PRUEBAS ANTES DE UN EXAMEN REAL
+- Clasifique preguntas de prueba, genere 3/6/3, pruebe insuficiencia de un nivel y revise la puntuación.
+- Cree un examen de prueba individual, autorice dos alumnos y verifique que cada uno vea 12 preguntas, las mismas al recargar. Compare sus selecciones, que pueden coincidir por azar.
+- Compruebe una entrega, calificación manual, revisión, PDF y archivos adjuntos; solo deben aparecer preguntas asignadas. Pruebe además un examen previo y uno manual nuevo.
+- Active/desactive marca de agua; verifique móvil y computadora. Pruebe seis incidentes en momentos separados, el aviso, contador y filtro; bloquee y desbloquee manualmente.
+- Pruebe las restricciones de acceso y la conservación de entregas anteriores. No use un examen oficial hasta que terminen las pruebas.
+
+VALIDACIÓN
+Se verificó sintaxis JavaScript y se probó la interfaz con Chromium mediante datos simulados (sin acceso a Supabase ni CDN reales). La migración SQL no ha sido ejecutada contra PostgreSQL/Supabase en este entorno. No se verificó integración real, renderizado de dependencias externas, impresión ni Storage con cuentas reales. LEEME.txt conserva las instrucciones de versiones anteriores y puede mencionar números de versión antiguos.
