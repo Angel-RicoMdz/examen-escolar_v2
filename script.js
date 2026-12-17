@@ -14,7 +14,7 @@ $('opens').value=localDate(new Date());$('closes').value=localDate(new Date(Date
 $('loginForm').onsubmit=action(async e=>{e.preventDefault();const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await boot(data.user)});
 $('logout').onclick=action(async()=>{active=false;await db.auth.signOut();location.reload()});
 async function boot(u){user=u;const {data,error}=await db.from('profiles').select('role').eq('id',u.id).single();if(error)throw error;role=data.role;show('login',false);show('logout');if(role==='student'&&await rpc('hy62_password_status')){openPassword62();return;}show(role==='teacher'?'teacher':'student');await loadExams();if(role==='teacher'){await subscribe();await loadBank();}else{const saved=localStorage.getItem('hy-active-'+user.id);if(saved){const x=exams.find(z=>z.attempt_id===saved);if(x&&!x.submitted_at){await openAttempt(x,saved,true)}else localStorage.removeItem('hy-active-'+user.id)}}}
-async function loadExams(){exams=await rpc('hy_list');if(role==='teacher'){for(const id of ['rosterExam','monitorExam','editExam','groupExam62']){const s=$(id),old=s.value;s.replaceChildren(...exams.map(x=>{const o=el('option',`${x.subject} · ${x.group_name} · ${x.title} · ${x.opportunity}`);o.value=x.id;return o}));if(exams.some(x=>x.id===old))s.value=old;}if(!$('monitor').hidden)await monitor();}else{const list=$('examList');list.replaceChildren();if(!exams.length)list.append(el('p','No tienes exámenes asignados.'));for(const x of exams){const box=el('div',null,'question');box.append(el('h3',x.title),el('p',`${x.subject} · Grupo ${x.group_name} · ${x.opportunity}`),el('p',`Disponible: ${new Date(x.opens_at).toLocaleString()} – ${new Date(x.closes_at).toLocaleString()}`));const b=button(x.submitted_at?'Entregado':x.attempt_id?'Reanudar':'Comenzar',()=>openAttempt(x));b.disabled=!!x.submitted_at||!!x.blocked||Date.now()<Date.parse(x.opens_at)||(!x.attempt_id&&Date.now()>=Date.parse(x.closes_at));box.append(b);if(x.submitted_at)box.append(button('Ver resultado',async()=>{if(!await ensureExam62(x))return;const r=await rpc('hy_result',{a:x.attempt_id});if(!r)throw Error('Resultado no disponible');alert(`Puntos: ${r.score??'—'}/${r.max_score??'—'}\nPendientes: ${r.manual_pending}\n${r.feedback||''}`)}));if(x.blocked)box.append(el('p','Bloqueado por el profesor','blocked'));box.append(incidentBadge(Number(x.incidents||0)));if(x.mfa_mode&&x.mfa_mode!=='off')box.append(el('p','Verificación adicional: '+mfaLabel62(x.mfa_mode),'mfaRequired62'));if(x.extension_minutes)box.append(el('p',extensionText(x.extension_minutes,x.deadline),'extensionNotice'));list.append(box)}}}
+async function loadExams(){exams=await rpc('hy_list');if(role==='teacher'){for(const id of ['rosterExam','monitorExam','editExam','groupExam62']){const s=$(id),old=s.value;s.replaceChildren(...exams.map(x=>{const o=el('option',`${x.subject} · ${x.group_name} · ${x.title} · ${x.opportunity}`);o.value=x.id;return o}));if(exams.some(x=>x.id===old))s.value=old;}if(!$('monitor').hidden)await monitor();}else{const list=$('examList');list.replaceChildren();if(!exams.length)list.append(el('p','No tienes exámenes asignados.'));for(const x of exams){const box=el('div',null,'question');box.append(el('h3',x.title),el('p',`${x.subject} · Grupo ${x.group_name} · ${x.opportunity}`),el('p',`Disponible: ${new Date(x.opens_at).toLocaleString()} – ${new Date(x.closes_at).toLocaleString()}`));const b=button(x.submitted_at?'Entregado':x.attempt_id?'Reanudar':'Comenzar',()=>openAttempt(x));b.disabled=!!x.submitted_at||!!x.blocked||Date.now()<Date.parse(x.opens_at)||(!x.attempt_id&&Date.now()>=Date.parse(x.closes_at));box.append(b);if(x.submitted_at){const result=el('div',null,'resultEntry64');result.append(el('strong','Examen entregado'),button('Ver calificación y comentarios',()=>openResult64(x),'resultButton64'));box.append(result);}if(x.blocked)box.append(el('p','Bloqueado por el profesor','blocked'));box.append(incidentBadge(Number(x.incidents||0)));if(x.mfa_mode&&x.mfa_mode!=='off')box.append(el('p','Verificación adicional: '+mfaLabel62(x.mfa_mode),'mfaRequired62'));if(x.extension_minutes)box.append(el('p',extensionText(x.extension_minutes,x.deadline),'extensionNotice'));list.append(box)}}}
 for(const b of document.querySelectorAll('[data-page]'))b.onclick=action(async()=>{for(const p of ['create','roster','monitor','groups'])show(p,p===b.dataset.page);document.querySelectorAll('[data-page]').forEach(n=>n.setAttribute('aria-current',n===b?'page':'false'));if(b.dataset.page==='monitor')await monitor();if(b.dataset.page==='groups')await loadGroups62()});
 $('kind').onchange=()=>{show('nativeConfig',$('kind').value==='native');show('formConfig',$('kind').value==='forms')};
 function field(parent,label,tag='input',value=''){const l=el('label',label),f=el(tag);f.value=value;l.append(f);parent.append(l);return f}
@@ -305,7 +305,125 @@ $('groupsExport62').onclick=action(async()=>{const gs=groups62.filter(g=>chosenG
 $('groupAssign62').onclick=action(async()=>{const e=$('groupExam62').value,gs=[...chosenGroups62];if(!e||!gs.length)throw Error('Selecciona examen y marca grupos');if(!confirm(`Autorizar alumnos elegibles de ${gs.length} grupos? No se restauran autorizaciones retiradas.`))return;const n=await rpc('hy62_group_assign',{e,gs,criterion:$('groupCriterion62').value,mode:$('groupMfa62').value});msg(`${n} alumnos únicos procesados para el examen.`);});
 
 // Inline grade saves without jumping to top or losing unsaved inputs on other cards.
-function appendInlineGrade62(box,head,q,a,report){const grading=el('div',null,'inlineGrade62'),title=el('strong','Calificación de esta pregunta'),grid=el('div',null,'gradeGrid62');const mark=field(grid,`Puntos (máximo ${fmtPoints(Number(q.points))})`,'input',a.manual_grades?.[q.id]??'');mark.type='number';mark.min=0;mark.max=q.points;mark.step='any';const note=field(grid,'Comentario individual (opcional)','textarea',a.manual_feedback?.[q.id]||'');note.rows=2;note.maxLength=4000;const status=el('p',null,'gradeStatus62');status.setAttribute('role','status');const save=button('Guardar calificación',async()=>{try{if(mark.value===''||!Number.isFinite(Number(mark.value))||Number(mark.value)<0||Number(mark.value)>Number(q.points))throw Error('Introduce una puntuación válida');await rpc('hy62_grade_question',{a:a.id,q:q.id,mark:Number(mark.value),note:note.value});const current=await rpc('hy_review',{a:a.id});const t=current.attempt;a.manual_grades=t.manual_grades;a.manual_feedback=t.manual_feedback;a.score=t.score;a.max_score=t.max_score;a.manual_pending=t.manual_pending;head.lastElementChild.textContent=`${fmtPoints(Number(t.manual_grades[q.id]))} / ${fmtPoints(Number(q.points))} puntos`;for(const row of report.querySelectorAll('.evidenceMeta>div')){const key=row.firstElementChild?.textContent;if(key==='Puntuación: ')row.lastChild.textContent=`${fmtPoints(Number(t.score))} / ${fmtPoints(Number(t.max_score))}`;if(key==='Calificación sobre 100: ')row.lastChild.textContent=Number(t.max_score)>0?fmtPoints(100*Number(t.score)/Number(t.max_score)):'—';if(key==='Revisión: ')row.lastChild.textContent=t.manual_pending?`${t.manual_pending} preguntas pendientes; puntuación provisional`:'Sin preguntas pendientes';}status.textContent='Guardado correctamente.';status.classList.remove('warn');await monitor();}catch(err){status.textContent=err.message;status.classList.add('warn');}},'primary');grading.append(title,grid,save,status);box.append(grading);}
+function appendInlineGrade62(box,head,q,a,report){const grading=el('div',null,'inlineGrade62'),title=el('strong','Calificación de esta pregunta'),grid=el('div',null,'gradeGrid62');const mark=field(grid,`Puntos (máximo ${fmtPoints(Number(q.points))})`,'input',a.manual_grades?.[q.id]??'');mark.type='number';mark.min=0;mark.max=q.points;mark.step='any';const note=field(grid,'Comentario individual (opcional)','textarea',a.manual_feedback?.[q.id]||'');note.maxLength=4000;note.rows=4;note.placeholder='Escribe una observación personalizada o selecciona comentarios frecuentes.';const quick=commentPicker64(note);const visibility=el('p','El alumno podrá leer este comentario cuando guardes la calificación.','commentVisibility64');const status=el('p',null,'gradeStatus62');status.setAttribute('role','status');const save=button('Guardar calificación',async()=>{try{if(mark.value===''||!Number.isFinite(Number(mark.value))||Number(mark.value)<0||Number(mark.value)>Number(q.points))throw Error('Introduce una puntuación válida');await rpc('hy62_grade_question',{a:a.id,q:q.id,mark:Number(mark.value),note:note.value});const current=await rpc('hy_review',{a:a.id});const t=current.attempt;a.manual_grades=t.manual_grades;a.manual_feedback=t.manual_feedback;a.score=t.score;a.max_score=t.max_score;a.manual_pending=t.manual_pending;head.lastElementChild.textContent=`${fmtPoints(Number(t.manual_grades[q.id]))} / ${fmtPoints(Number(q.points))} puntos`;for(const row of report.querySelectorAll('.evidenceMeta>div')){const key=row.firstElementChild?.textContent;if(key==='Puntuación: ')row.lastChild.textContent=`${fmtPoints(Number(t.score))} / ${fmtPoints(Number(t.max_score))}`;if(key==='Calificación sobre 100: ')row.lastChild.textContent=Number(t.max_score)>0?fmtPoints(100*Number(t.score)/Number(t.max_score)):'—';if(key==='Revisión: ')row.lastChild.textContent=t.manual_pending?`${t.manual_pending} preguntas pendientes; puntuación provisional`:'Sin preguntas pendientes';}status.textContent='Calificación y comentario guardados. Visibles para el alumno.';status.classList.remove('warn');await monitor();}catch(err){status.textContent=err.message;status.classList.add('warn');}},'primary');grading.append(title,grid,quick,visibility,save,status);box.append(grading);}
 
 $('bulkSelectDrafts62').onclick=()=>{const all=drafts62.length>0&&drafts62.every(d=>d.selected);drafts62.forEach(d=>d.selected=!all);renderDrafts62()};
 $('mfaHistoryLoad62').onclick=action(async()=>{const e=$('monitorExam').value;if(!e)throw Error('Selecciona examen');const rows=await rpc('hy62_mfa_history',{e});if(e!==$('monitorExam').value)return;$('mfaHistory62').replaceChildren(table(['Fecha','Alumno','Evento','Método'],rows.map(r=>[new Date(r.created_at).toLocaleString(),r.email,{verified:'Identidad verificada',code_requested:'Código solicitado',mfa_policy:'Política modificada'}[r.action]||r.action,r.method==='totp'?'App':r.method==='email'?'Correo':mfaLabel62(r.method)])));});
+
+// V6.4 — Retroalimentación formativa y resultado individual.
+const commentCatalog64=[
+ ['Procedimiento matemático',[
+ 'Falta de procedimiento.',
+ 'Procedimiento incompleto: justifica los pasos intermedios.',
+ 'Falta plantear las ecuaciones o el modelo matemático.',
+ 'La fórmula o el método seleccionado no corresponde al problema.',
+ 'Error algebraico o de signos.',
+ 'Error en la sustitución de valores.',
+ 'Error de cálculo numérico.',
+ 'El resultado no es consistente con el procedimiento.',
+ 'Falta comprobar o validar el resultado.'
+ ]],
+ ['Representación y presentación',[
+ 'Falta de esquemas o diagramas.',
+ 'Esquema incompleto: identifica variables, ejes o elementos.',
+ 'Falta indicar unidades de medida.',
+ 'Unidades o conversión incorrectas.',
+ 'Falta interpretar el resultado o incluir una conclusión.',
+ 'Notación matemática poco clara o inconsistente.',
+ 'La evidencia es ilegible o está incompleta.',
+ 'No se adjuntó el archivo requerido.'
+ ]],
+ ['Aciertos',[
+ 'Procedimiento correcto y completo.',
+ 'Planteamiento correcto; revisa el resultado final.',
+ 'Buen uso de esquemas y diagramas.',
+ 'Resultado correcto y adecuadamente justificado.'
+ ]]
+];
+function commentLines64(value){return String(value||'').split(/\r?\n/);}
+function toggleComment64(value,comment,on){
+ const lines=commentLines64(value);
+ const exists=lines.some(l=>l.trim()===comment);
+ if(on){
+   if(exists)return value;
+   const next=String(value||'').trimEnd();
+   return next?next+'\n'+comment:comment;
+ }
+ return exists?lines.filter(l=>l.trim()!==comment).join('\n'):value;
+}
+function commentPicker64(note){
+ const details=el('details',null,'commentPicker64');
+ details.append(el('summary','Comentarios predeterminados · selecciona uno o varios'));
+ const hint=el('p','Se añaden al comentario individual. Puedes editar el texto, combinar observaciones o redactar otra. Desmarca para quitar una frase sin modificar las demás.','muted');
+ details.append(hint);
+ const checks=[];
+ for(const [category,comments] of commentCatalog64){
+   const group=el('fieldset',null,'commentGroup64');group.append(el('legend',category));
+   for(const c of comments){
+     const l=el('label',null,'commentChoice64'),input=el('input');input.type='checkbox';
+     l.append(input,el('span',c));group.append(l);checks.push([input,c]);
+     input.onchange=()=>{
+       const next=toggleComment64(note.value,c,input.checked);
+       if(next.length>note.maxLength){input.checked=false;limit.textContent='Límite de 4000 caracteres; elimina texto antes de añadir otra observación.';return;}
+       note.value=next;sync();
+     };
+   }
+   details.append(group);
+ }
+ const limit=el('p',null,'muted');limit.setAttribute('role','status');details.append(limit);
+ function sync(){const lines=new Set(commentLines64(note.value).map(l=>l.trim()));for(const [input,c] of checks)input.checked=lines.has(c);limit.textContent=note.value.length+' / 4000 caracteres';}
+ note.addEventListener('input',sync);sync();return details;
+}
+let resultExam64=null,resultRequest64=0;
+function resultNumber64(n){return n==null||n===''||!Number.isFinite(Number(n))?'—':fmtPoints(Number(n));}
+function renderResult64(x,r){
+ const root=$('resultContent64');root.replaceChildren();
+ root.append(el('h3',x.title,'resultExamTitle64'),el('p',x.subject+' · Grupo '+x.group_name+' · '+x.opportunity,'muted'));
+ const pending=Math.max(0,Number(r.manual_pending)||0);
+ const hasPoints=r.score!=null&&r.max_score!=null&&Number(r.max_score)>0;
+ const hero=el('section',null,'resultHero64 '+(pending?'resultProvisional64':''));
+ const state=x.kind==='forms'?'Entrega registrada en la plataforma':pending?'Calificación provisional':hasPoints?'Calificación final':'Resultado no disponible';
+ hero.append(el('span',state,'resultState64'),el('strong',hasPoints?resultNumber64(r.score)+' / '+resultNumber64(r.max_score):'—','resultScore64'));
+ if(hasPoints)hero.append(el('span','Puntos obtenidos · '+resultNumber64(Number(r.score)*100/Number(r.max_score))+' / 100','resultScale64'));
+ if(pending)hero.append(el('p',pending+' '+(pending===1?'pregunta pendiente de revisión.':'preguntas pendientes de revisión.')+' Los puntos pueden cambiar.','resultPending64'));
+ if(x.kind==='forms')hero.append(el('p','Consulta la calificación de las preguntas externas en Microsoft Forms.'));
+ if(hasPoints){const progress=el('progress');progress.max=Number(r.max_score);progress.value=Math.max(0,Math.min(Number(r.score),Number(r.max_score)));progress.setAttribute('aria-label','Puntos obtenidos');hero.append(progress);}
+ root.append(hero);
+ const general=el('section',null,'resultFeedback64');general.append(el('h3','Retroalimentación general'),el('p',r.feedback||'El profesor no ha registrado comentarios generales.','resultText64'));root.append(general);
+ if(x.kind!=='forms'){
+   const sec=el('section',null,'resultFeedback64');sec.append(el('h3','Revisión por pregunta'));
+   const questions=Array.isArray(r.question_feedback)?r.question_feedback:[];
+   if(!questions.length)sec.append(el('p','No hay preguntas de revisión manual con retroalimentación disponible.','muted'));
+   for(const q of questions){
+     const card=el('article',null,'resultQuestion64');const head=el('div',null,'resultQuestionHead64');
+     head.append(el('strong','Pregunta '+q.number),el('span',q.mark==null?'Pendiente':resultNumber64(q.mark)+' / '+resultNumber64(q.points)+' puntos',q.mark==null?'resultBadge64 pending64':'resultBadge64'));
+     card.append(head);
+     const type={open:'Respuesta abierta',file:'Archivos adjuntos',mixed:'Texto y archivos'}[q.kind]||'Revisión manual';
+     card.append(el('p',type+(q.unit_phase?' · Unidad/Fase: '+q.unit_phase:''),'muted'));
+     card.append(el('strong','Comentario del profesor'),el('p',q.note|| (q.mark==null?'Aún sin revisar.':'Sin comentario individual.'),'resultText64'));
+     sec.append(card);
+   }
+   root.append(sec);
+ }
+}
+async function openResult64(x){
+ if(!await ensureExam62(x))return;
+ const serial=++resultRequest64;resultExam64=x;
+ try{
+   const r=await rpc('hy_result',{a:x.attempt_id});
+   if(serial!==resultRequest64)return;
+   if(!r)throw Error('Resultado no disponible. Comprueba tu autorización.');
+   renderResult64(x,r);
+   if(!$('resultDialog64').open)$('resultDialog64').showModal();
+ }catch(e){
+   if($('resultDialog64').open){$('resultContent64').replaceChildren(el('p',e.message,'warn'));}else throw e;
+ }finally{if(serial===resultRequest64&&!$('resultDialog64').open)resultExam64=null;}
+}
+$('resultClose64').onclick=()=>$('resultDialog64').close();
+$('resultDialog64').addEventListener('close',()=>{resultRequest64++;resultExam64=null;$('resultContent64').replaceChildren();});
+$('resultRefresh64').onclick=action(async()=>{
+ const x=resultExam64;if(!x)return;
+ // Close before any additional MFA dialog; clear previous data.
+ await new Promise(resolve=>{const d=$('resultDialog64');d.addEventListener('close',resolve,{once:true});d.close();});
+ await openResult64(x);
+});

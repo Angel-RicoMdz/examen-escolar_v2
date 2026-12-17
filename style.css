@@ -38,3 +38,34 @@ button{position:relative;transition:transform .12s ease,background-color .18s ea
 button.danger63{background:#b42318;color:white;border-color:#8c1b13}button.danger63:hover{background:#8c1b13}
 #copyDialog63{max-width:min(550px,90vw);padding:24px;border:1px solid #b9c6d4;border-radius:14px}
 #copyDialog63::backdrop{background:rgba(15,23,42,.6)}
+
+/* V6.4 — comentarios docentes y resultados */
+.commentPicker64{border:1px solid #c4d8c8;border-radius:9px;background:#fff;padding:12px;margin:12px 0}
+.commentPicker64 summary{font-weight:700;cursor:pointer;color:#285d36}
+.commentGroup64{border:1px solid #d9e4df;border-radius:7px;padding:8px 10px;margin:12px 0}
+.commentGroup64 legend{font-weight:700;color:#345b43;padding:0 5px}
+.commentChoice64{display:flex;align-items:flex-start;gap:8px;font-weight:500;font-size:.94rem;margin:7px 0;line-height:1.4}
+.commentChoice64 input{flex-shrink:0;margin:3px 0 0}
+.commentVisibility64{background:#e2f0ff;border-left:4px solid #145c9e;border-radius:5px;padding:10px;color:#174b80;font-size:.9rem}
+.resultEntry64{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#e8f4ec;border:1px solid #9ec8aa;border-radius:8px;padding:12px;margin:12px 0;color:#155b2c}
+button.resultButton64{background:#21693a;color:white;border-color:#21693a;font-size:1.05rem;padding:12px 18px}
+button.resultButton64:hover{background:#154c29}
+#resultDialog64{width:min(760px,94vw);max-height:90vh;overflow:auto;padding:20px;border:1px solid #c4d0dc;border-radius:14px}
+#resultDialog64::backdrop{background:rgba(15,23,42,.68)}
+.resultExamTitle64{margin:7px 0 0}
+.resultHero64{background:#e7f5ec;border:2px solid #9cc8a8;color:#16512b;text-align:center;border-radius:12px;padding:20px;margin:15px 0}
+.resultHero64.resultProvisional64{background:#fff5dc;border-color:#e6bd70;color:#854c00}
+.resultState64{display:block;font-weight:700;font-size:1.05rem}
+.resultScore64{display:block;font-size:clamp(2.2rem,7vw,3.7rem);line-height:1.2;font-variant-numeric:tabular-nums;margin:10px 0}
+.resultScale64{display:block;font-size:1.12rem;font-weight:600}
+.resultHero64 progress{display:block;width:100%;height:14px;margin-top:16px;accent-color:#287c45}
+.resultProvisional64 progress{accent-color:#b7791f}
+.resultPending64{font-weight:650;margin:12px 0 0}
+.resultFeedback64{padding:14px;border:1px solid #d4dfe8;border-radius:10px;margin:12px 0}
+.resultFeedback64 h3{margin:0 0 12px}
+.resultQuestion64{background:#f4f8fc;border-left:4px solid #4678b0;border-radius:6px;padding:12px;margin:10px 0}
+.resultQuestionHead64{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.resultBadge64{font-weight:700;color:#175a31;background:#dcefe2;border-radius:5px;padding:6px 9px}
+.resultBadge64.pending64{color:#814900;background:#ffebbf}
+.resultText64{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;margin:6px 0}
+@media(max-width:550px){#resultDialog64{padding:13px}.resultEntry64 button{width:100%}.resultHero64{padding:15px}}
